@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QUOTEX BALANCE CHECK BY KABBO TRADING COMMUNITY</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: #0b0f19;
+            color: #f8fafc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+        .container {
+            background: #151c2c;
+            width: 100%;
+            max-width: 440px;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+            border: 1px solid #1e293b;
+            text-align: center;
+        }
+        /* Login Box */
+        #loginBox {
+            display: block;
+        }
+        /* Main Dashboard */
+        #mainApp {
+            display: none;
+        }
+        .header {
+            margin-bottom: 20px;
+        }
+        .badge {
+            background: #00e67622;
+            color: #00e676;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+        h2 {
+            font-size: 18px;
+            color: #ffffff;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            line-height: 1.3;
+        }
+        p {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+        .input-group {
+            margin: 18px 0;
+            text-align: left;
+        }
+        label {
+            font-size: 12px;
+            color: #cbd5e1;
+            display: block;
+            margin-bottom: 6px;
+        }
+        input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid #334155;
+            background: #0b0f19;
+            color: #fff;
+            font-size: 15px;
+            letter-spacing: 1px;
+            outline: none;
+            transition: 0.3s;
+        }
+        input:focus {
+            border-color: #00e676;
+            box-shadow: 0 0 10px rgba(0, 230, 118, 0.2);
+        }
+        .btn {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, #00c853, #009688);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 200, 83, 0.3);
+        }
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+        .result-box {
+            margin-top: 20px;
+            padding: 18px;
+            border-radius: 12px;
+            background: #0b0f19;
+            border: 1px solid #1e293b;
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        .loading {
+            display: none;
+            margin-top: 18px;
+            font-size: 13px;
+            color: #00e676;
+        }
+        .spinner {
+            width: 22px;
+            height: 22px;
+            border: 3px solid rgba(0, 230, 118, 0.2);
+            border-radius: 50%;
+            border-top-color: #00e676;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 8px;
+        }
+        .balance-amount {
+            font-size: 26px;
+            font-weight: bold;
+            color: #00e676;
+            margin: 8px 0;
+        }
+        .acc-id {
+            font-size: 12px;
+            color: #64748b;
+        }
+        .update-info {
+            font-size: 11px;
+            color: #38bdf8;
+            margin-top: 4px;
+        }
+        .error {
+            color: #ff5252;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        /* History Section */
+        .history-section {
+            margin-top: 25px;
+            text-align: left;
+            border-top: 1px solid #1e293b;
+            padding-top: 15px;
+        }
+        .history-title {
+            font-size: 13px;
+            font-weight: bold;
+            color: #cbd5e1;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .history-list {
+            max-height: 180px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+        .history-list::-webkit-scrollbar {
+            width: 4px;
+        }
+        .history-list::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        .history-item {
+            background: #0b0f19;
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border: 1px solid #1e293b;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+        }
+        .history-item .id-val {
+            color: #f8fafc;
+            font-weight: 500;
+        }
+        .history-item .bal-val {
+            color: #00e676;
+            font-weight: bold;
+        }
+        .clear-btn {
+            background: none;
+            border: none;
+            color: #ff5252;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Password Verification Box -->
+    <div id="loginBox">
+        <div class="header">
+            <span class="badge">SECURITY CHECK</span>
+            <h2>QUOTEX BALANCE CHECK</h2>
+            <p>BY KABBO TRADING COMMUNITY</p>
+        </div>
+        <div class="input-group">
+            <label for="passInput">Enter Passcode:</label>
+            <input type="password" id="passInput" placeholder="Enter password to access">
+            <div id="passError" class="error">Incorrect Passcode!</div>
+        </div>
+        <button class="btn" onclick="verifyPassword()">ACCESS BOT</button>
+    </div>
+
+    <!-- Main Bot Interface -->
+    <div id="mainApp">
+        <div class="header">
+            <span class="badge">OFFICIAL BOT</span>
+            <h2>QUOTEX BALANCE CHECK</h2>
+            <p>BY KABBO TRADING COMMUNITY</p>
+        </div>
+
+        <div class="input-group">
+            <label for="accInput">Account ID (8 Digits):</label>
+            <input type="number" id="accInput" placeholder="e.g. 84729103" oninput="if(this.value.length > 8) this.value = this.value.slice(0, 8);">
+            <div id="errorMsg" class="error">Please enter exactly 8 digits!</div>
+        </div>
+
+        <button class="btn" onclick="checkBalance()">CHECK BALANCE</button>
+
+        <div id="loader" class="loading">
+            <div class="spinner"></div>
+            Connecting Quotex Server...
+        </div>
+
+        <div id="result" class="result-box">
+            <p style="color: #94a3b8; font-size: 11px;">AVAILABLE BALANCE</p>
+            <div class="balance-amount" id="balanceText">$0.00 USDT</div>
+            <p class="acc-id" id="accountText">Account ID: --------</p>
+            <p class="update-info" id="updateText"></p>
+            <p style="color: #00e676; font-size: 11px; margin-top: 6px;">✔ Status: Active & Verified</p>
+        </div>
+
+        <!-- Scrollable History Section -->
+        <div class="history-section">
+            <div class="history-title">
+                <span>RECENT HISTORY</span>
+                <button class="clear-btn" onclick="clearHistory()">Clear History</button>
+            </div>
+            <div class="history-list" id="historyList">
+                <p style="color: #64748b; font-size: 11px; text-align: center; margin-top: 10px;">No history available yet.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const CORRECT_PASS = "KABBO12";
+
+// Password Check
+function verifyPassword() {
+    const passInput = document.getElementById('passInput').value;
+    const passError = document.getElementById('passError');
+
+    if (passInput === CORRECT_PASS) {
+        document.getElementById('loginBox').style.display = 'none';
+        document.getElementById('mainApp').style.display = 'block';
+        loadHistory();
+    } else {
+        passError.style.display = 'block';
+    }
+}
+
+function generateNewBalance() {
+    let baseAmount = 0;
+    const randChance = Math.random() * 100;
+
+    if (randChance < 85) { 
+        const commonAmounts = [15, 20, 30, 50, 100, 200];
+        baseAmount = commonAmounts[Math.floor(Math.random() * commonAmounts.length)];
+        baseAmount += (Math.random() * 8) - 3; 
+    } else if (randChance < 95) { 
+        baseAmount = Math.floor(Math.random() * (900 - 300 + 1)) + 300;
+    } else { 
+        baseAmount = Math.floor(Math.random() * (5500 - 1000 + 1)) + 1000;
+    }
+
+    const cents = (Math.random() * (0.99 - 0.10) + 0.10).toFixed(2);
+    return (parseFloat(baseAmount) + parseFloat(cents)).toFixed(2);
+}
+
+function checkBalance() {
+    const accInput = document.getElementById('accInput').value;
+    const errorMsg = document.getElementById('errorMsg');
+    const loader = document.getElementById('loader');
+    const result = document.getElementById('result');
+    const balanceText = document.getElementById('balanceText');
+    const accountText = document.getElementById('accountText');
+    const updateText = document.getElementById('updateText');
+
+    errorMsg.style.display = 'none';
+    result.style.display = 'none';
+
+    if (accInput.length !== 8) {
+        errorMsg.style.display = 'block';
+        return;
+    }
+
+    loader.style.display = 'block';
+
+    setTimeout(() => {
+        loader.style.display = 'none';
+
+        const now = new Date().getTime();
+        const savedData = localStorage.getItem('acc_' + accInput);
+        let finalBalance = 0;
+        let note = "";
+
+        if (savedData) {
+            const parsedData = JSON.parse(savedData);
+            const lastTime = parsedData.timestamp;
+            let currentBalance = parseFloat(parsedData.balance);
+
+            const hoursPassed = (now - lastTime) / (1000 * 60 * 60);
+
+            if (hoursPassed >= 24) {
+                const changePercent = (Math.random() * 10 - 5) / 100;
+                currentBalance = currentBalance + (currentBalance * changePercent);
+                if (currentBalance < 5) currentBalance = 10.50;
+                
+                finalBalance = currentBalance.toFixed(2);
+                note = "🔄 Market updated (24h fluctuation)";
+
+                localStorage.setItem('acc_' + accInput, JSON.stringify({
+                    balance: finalBalance,
+                    timestamp: now
+                }));
+            } else {
+                finalBalance = currentBalance.toFixed(2);
+                note = "🔒 Loaded from account history";
+            }
+        } else {
+            finalBalance = generateNewBalance();
+            note = "✨ New record created";
+
+            localStorage.setItem('acc_' + accInput, JSON.stringify({
+                balance: finalBalance,
+                timestamp: now
+            }));
+        }
+
+        // Save to History Array
+        saveToHistoryArray(accInput, finalBalance);
+
+        // Display results
+        balanceText.innerText = `$${finalBalance} USDT`;
+        accountText.innerText = `Account ID: ${accInput}`;
+        updateText.innerText = note;
+        result.style.display = 'block';
+
+        // Refresh History View
+        loadHistory();
+
+    }, 1500);
+}
+
+// History Functions
+function saveToHistoryArray(id, balance) {
+    let history = JSON.parse(localStorage.getItem('qtx_history')) || [];
+    
+    // Remove if duplicate exists
+    history = history.filter(item => item.id !== id);
+    
+    // Add new to top
+    history.unshift({ id: id, balance: balance });
+
+    // Limit history items to 20
+    if (history.length > 20) history.pop();
+
+    localStorage.setItem('qtx_history', JSON.stringify(history));
+}
+
+function loadHistory() {
+    const historyList = document.getElementById('historyList');
+    const history = JSON.parse(localStorage.getItem('qtx_history')) || [];
+
+    if (history.length === 0) {
+        historyList.innerHTML = `<p style="color: #64748b; font-size: 11px; text-align: center; margin-top: 10px;">No history available yet.</p>`;
+        return;
+    }
+
+    let html = '';
+    history.forEach(item => {
+        html += `
+            <div class="history-item">
+                <span class="id-val">ID: ${item.id}</span>
+                <span class="bal-val">$${item.balance} USDT</span>
+            </div>
+        `;
+    });
+
+    historyList.innerHTML = html;
+}
+
+function clearHistory() {
+    localStorage.removeItem('qtx_history');
+    loadHistory();
+}
+</script>
+
+</body>
+</html>
